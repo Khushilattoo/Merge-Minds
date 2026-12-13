@@ -126,6 +126,7 @@ Rules:
 - Complexity is an estimate. Mention your assumptions.
 - If the code has no problems, return an empty issues array.`;
 
+
 async function callLLM(messages) {
   const base = (process.env.AI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
   const model = process.env.AI_MODEL || "gpt-4o-mini";
@@ -135,7 +136,10 @@ async function callLLM(messages) {
   try {
     const response = await fetch(`${base}/chat/completions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.AI_API_KEY}` },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${process.env.AI_API_KEY}`,
+      },
       body: JSON.stringify({
         model,
         messages,
@@ -144,23 +148,53 @@ async function callLLM(messages) {
       }),
       signal: controller.signal,
     });
-       if (!response.ok) {
-      if (response.status === 429) throw httpError(503, "The AI service is busy or over its limit. Try again soon");
-        if (!response.ok) {
-      console.error("AI error:", response.status, await response.text());
-      if (response.status === 429) throw httpError(503, "The AI service is busy or over its limit. Try again soon");
+
+    if (!response.ok) {
+      const errorDetails = await response.text();
+      console.error("AI error:", response.status, errorDetails);
+
+      if (response.status === 429) {
+        throw httpError(503, "The AI service is busy or over its limit. Try again soon");
+      }
+
+      if (response.status === 401 || response.status === 403) {
+        throw httpError(503, "AI authentication failed. Check your API configuration");
+      }
+
+      if (response.status >= 500) {
+        throw httpError(503, "The AI provider is temporarily unavailable");
+      }
+
+      throw httpError(502, "The AI request failed. Please try again");
+    }
+
     const data = await response.json();
-    return data.choices?.[0]?.message?.content;
+    const content = data.choices?.[0]?.message?.content;
+
+    if (typeof content !== "string" || !content.trim()) {
+      throw httpError(502, "The AI returned an empty answer. Please try again");
+    }
+
+    return content;
   } catch (error) {
     if (error.status) throw error;
-     console.error("AI fetch failed:", error.message, error.cause?.code || error.cause?.message || "");
-    if (error.name === "AbortError") throw httpError(504, "The AI took too long to answer. Please try again");
+
+    console.error(
+      "AI fetch failed:",
+      error.message,
+      error.cause?.code || error.cause?.message || ""
+    );
+
+    if (error.name === "AbortError") {
+      throw httpError(504, "The AI took too long to answer. Please try again");
+    }
+
     throw httpError(502, "Could not reach the AI service");
   } finally {
     clearTimeout(timer);
   }
-  
 }
+
 
 export async function analyzeCode({ code, language }) {
   if (isDemoMode()) {
