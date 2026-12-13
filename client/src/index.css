@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+/* Soft pastel palette. Names say what the colour is used for. */
+@theme {
+  --color-page: #f5f8f6;
+  --color-ink: #26343b;
+  --color-body: #44545c;
+  --color-muted: #6b7b83;
+  --color-line: #dde6e3;
+  --color-soft: #edf3f0;
+  --color-link: #2f7396;
+
+  --color-mint-soft: #d9f0e4;
+  --color-mint-edge: #b5dcc7;
+  --color-mint-ink: #25664a;
+
+  --color-rose-soft: #fbdfe0;
+  --color-rose-edge: #f0bcc1;
+  --color-rose-ink: #9a3340;
+
+  --color-peach-soft: #fde7d7;
+  --color-peach-edge: #f4cbb0;
+  --color-peach-ink: #8a4a1f;
+
+  --color-butter-soft: #fbf2cb;
+  --color-butter-edge: #ecda92;
+  --color-butter-ink: #76600f;
+
+  --color-sky-soft: #ddedf8;
+  --color-sky-edge: #b9d8ec;
+  --color-sky-ink: #2a5a7a;
+
+  --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+html { background: #f5f8f6; }
+body {
+  background: #f5f8f6;
+  color: #44545c;
+  font-family: "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Simple building blocks. They sit in a layer so Tailwind classes can still override them. */
+@layer components {
+  .card {
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-line);
+    background: rgb(157, 185, 220);
+    padding: 1.25rem;
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    border-radius: 0.5rem; padding: 0.5rem 0.95rem; font-size: 0.875rem; font-weight: 700;
+    border: 1px solid transparent; cursor: pointer; transition: background-color 0.15s;
+  }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: #c3e2f4; border-color: #0e1418; color: #1f4a66; }
+  .btn-primary:hover:not(:disabled) { background: #b0d8ef; }
+  .btn-ghost { background: #ffffff; border-color: var(--color-line); color: var(--color-body); }
+  .btn-ghost:hover:not(:disabled) { background: var(--color-soft); }
+  .btn-danger { background: var(--color-rose-soft); border-color: var(--color-rose-edge); color: var(--color-rose-ink); }
+  .btn-danger:hover:not(:disabled) { background: #f8cdd0; }
+
+  .input {
+    width: 100%; border-radius: 0.5rem; border: 1px solid #cfdbd7; background: #ffffff;
+    padding: 0.5rem 0.75rem; font-size: 0.875rem; color: var(--color-ink); outline: none;
+  }
+  .input::placeholder { color: #93a2a8; }
+  .input:focus { border-color: #7fb5d3; box-shadow: 0 0 0 3px rgba(127, 181, 211, 0.25); }
+  .label { display: block; margin-bottom: 0.3rem; font-size: 0.8rem; font-weight: 700; color: var(--color-muted); }
+
+  .code-block {
+    font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
+    color: var(--color-ink); background: #f3f7f5; border: 1px solid var(--color-line);
+    border-radius: 0.5rem; padding: 0.75rem; max-height: 14rem; overflow: auto;
+  }
+  .code-old { background: #fdf3f3; border-color: var(--color-rose-edge); }
+  .code-new { background: #f1faf5; border-color: var(--color-mint-edge); }
+
+  .skeleton {
+    border-radius: 0.5rem; background: linear-gradient(90deg, #e9f0ed, #f5f8f6, #e9f0ed);
+    background-size: 200% 100%; animation: shimmer 1.4s infinite linear;
+  }
+  .bar-fill { background: #5b93b8; }
+}
+
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+:focus-visible { outline: 2px solid #3f7a9c; outline-offset: 2px; }
