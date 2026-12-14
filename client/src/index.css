@@ -34,9 +34,9 @@
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
-html { background: #f5f8f6; }
+html { background: #e5f5ea; }
 body {
-  background: #f5f8f6;
+  background: #ffffff;
   color: #44545c;
   font-family: "Nunito Sans", "Segoe UI", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -46,14 +46,14 @@ body {
 @layer components {
   .card {
     border-radius: 0.75rem;
-    border: 1px solid var(--color-line);
-    background: rgb(157, 185, 220);
-    padding: 1.25rem;
+    border: 3px solid black;
+    background: rgb(174, 196, 239);
+    padding: 3.25rem;
   }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
     border-radius: 0.5rem; padding: 0.5rem 0.95rem; font-size: 0.875rem; font-weight: 700;
-    border: 1px solid transparent; cursor: pointer; transition: background-color 0.15s;
+    border: 2px solid black; cursor: pointer; transition: background-color 0.15s;
   }
   .btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn-primary { background: #c3e2f4; border-color: #0e1418; color: #1f4a66; }
@@ -64,7 +64,7 @@ body {
   .btn-danger:hover:not(:disabled) { background: #f8cdd0; }
 
   .input {
-    width: 100%; border-radius: 0.5rem; border: 1px solid #cfdbd7; background: #ffffff;
+    width: 100%; border-radius: 0.5rem; border: 2px solid #000000; background: #ffffff;
     padding: 0.5rem 0.75rem; font-size: 0.875rem; color: var(--color-ink); outline: none;
   }
   .input::placeholder { color: #93a2a8; }
