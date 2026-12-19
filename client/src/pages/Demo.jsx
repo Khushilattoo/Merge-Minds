@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import { useAuth } from "../context/AuthContext.jsx";
 import { Link } from "react-router-dom";
-import { Play } from "lucide-react";
+import { Play, ScanLine } from "lucide-react";
 import api, { errorMessage } from "../api.js";
 import CodeEditor from "../components/CodeEditor.jsx";
 import ReviewResults from "../components/ReviewResults.jsx";
@@ -9,6 +10,7 @@ import { useToast } from "../context/ToastContext.jsx";
 
 // Public page: anyone can try the demo review without an account.
 export default function Demo() {
+  const { user } = useAuth();
   const toast = useToast();
   const [samples, setSamples] = useState([]);
   const [sampleId, setSampleId] = useState("java");
@@ -37,6 +39,7 @@ export default function Demo() {
 
   async function runDemo() {
     setLoading(true);
+    setReview(null);
     setError("");
     try {
       const res = await api.post("/demo/analyze", { code, language: sample.language });
@@ -53,30 +56,61 @@ export default function Demo() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-ink">Try the demo</h1>
+        <h1 className="text-2xl font-bold text-ink">Review playground</h1>
         <p className="mt-1 text-sm text-muted">
-          Pick a sample file with intentional bugs and run a review. The demo uses simple rules, not AI.{" "}
-          <Link to="/register" className="text-link hover:underline">Create an account</Link> to save reviews.
+          Edit a sample and run the rule-based checker.{" "}
+          <Link to={user ? "/review" : "/register"} className="text-link hover:underline">
+            {user ? "Open Code review" : "Create an account"}
+          </Link>{" "}
+          to use AI and save reviews.
         </p>
       </div>
 
-      {error && <p role="alert" className="rounded-xl bg-rose-soft p-3 text-sm text-rose-ink">{error}</p>}
+      {error && (
+        <p role="alert" className="rounded-xl bg-rose-soft p-3 text-sm text-rose-ink">
+          {error}
+        </p>
+      )}
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <div className="space-y-3">
+      <div className="work-grid">
+        <div className="editor-panel">
           <div className="flex gap-2">
-            <select className="input" value={sampleId} onChange={(e) => pickSample(e.target.value)} aria-label="Sample file">
-              {samples.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
+            <select
+              disabled={loading}
+              className="input"
+              value={sampleId}
+              onChange={(e) => pickSample(e.target.value)}
+              aria-label="Sample file"
+            >
+              {samples.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.title}
+                </option>
+              ))}
             </select>
             <button className="btn btn-primary shrink-0" onClick={runDemo} disabled={loading || !sample}>
               <Play size={16} /> {loading ? "Reviewing..." : "Run review"}
             </button>
           </div>
-          <CodeEditor value={code} onChange={setCode} language={sample?.language === "cpp" ? "cpp" : sample?.language} height="560px" />
+          <CodeEditor
+            value={code}
+            onChange={setCode}
+            language={sample?.language === "cpp" ? "cpp" : sample?.language}
+            height="clamp(300px, 59vh, 560px)"
+            readOnly={loading}
+          />
         </div>
         <div>
-          {loading ? <ResultsSkeleton /> : review ? <ReviewResults review={review} /> : (
-            <div className="card text-sm text-muted">Press <strong className="text-ink">Run review</strong> to see the results here.</div>
+          {loading ? (
+            <ResultsSkeleton />
+          ) : review ? (
+            <ReviewResults review={review} />
+          ) : (
+            <div className="results-placeholder">
+              <ScanLine size={53} />
+              <h2>Ready for review</h2>
+              <p>Select a file and run a review to see the issues and suggested fixes.</p>
+            </div>
           )}
         </div>
       </div>

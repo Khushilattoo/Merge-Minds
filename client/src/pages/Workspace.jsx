@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Play, FileCode2, ExternalLink } from "lucide-react";
+import { Play, FileCode2, ExternalLink, Github, ScanLine } from "lucide-react";
 import api, { errorMessage } from "../api.js";
 import CodeEditor from "../components/CodeEditor.jsx";
 import ReviewResults from "../components/ReviewResults.jsx";
 import ConfirmDialog from "../components/ConfirmDialog.jsx";
-import EmptyState from "../components/EmptyState.jsx";
+
 import { ResultsSkeleton } from "../components/Skeleton.jsx";
 import { LANGUAGES, MAX_CODE_LENGTH } from "../constants.js";
 import { useToast } from "../context/ToastContext.jsx";
@@ -22,7 +22,10 @@ export default function Workspace() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    api.get("/samples").then((res) => setSamples(res.data.samples)).catch(() => {});
+    api
+      .get("/samples")
+      .then((res) => setSamples(res.data.samples))
+      .catch(() => {});
   }, []);
 
   function loadSample(id) {
@@ -34,6 +37,7 @@ export default function Workspace() {
   }
 
   function applySample(sample) {
+    setError("");
     setLanguage(sample.language);
     setCode(sample.code);
     setTitle(sample.title);
@@ -65,41 +69,100 @@ export default function Workspace() {
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-bold text-ink">Code review</h1>
+      <p className="text-sm text-muted -mt-3">
+        Paste code or load a sample. Remove secrets before submitting.
+      </p>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="work-grid">
         {/* Left: editor and controls */}
-        <div className="space-y-3">
+        <div className="editor-panel">
+          <div className="editor-title">
+            <FileCode2 size={17} />
+            Source code
+            <Link to="/github">
+              <Github size={15} />
+              Import from GitHub
+            </Link>
+          </div>
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
-              <label className="label" htmlFor="language">Language</label>
-              <select id="language" className="input" value={language} onChange={(e) => setLanguage(e.target.value)}>
-                {LANGUAGES.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+              <label className="label" htmlFor="language">
+                Language
+              </label>
+              <select
+                disabled={loading}
+                id="language"
+                className="input"
+                value={language}
+                onChange={(e) => setLanguage(e.target.value)}
+              >
+                {LANGUAGES.map((l) => (
+                  <option key={l.value} value={l.value}>
+                    {l.label}
+                  </option>
+                ))}
               </select>
             </div>
             <div>
-              <label className="label" htmlFor="title">Title (optional)</label>
-              <input id="title" className="input" value={title} maxLength={100} onChange={(e) => setTitle(e.target.value)} placeholder="My login function" />
+              <label className="label" htmlFor="title">
+                Title (optional)
+              </label>
+              <input
+                disabled={loading}
+                id="title"
+                className="input"
+                value={title}
+                maxLength={100}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="My login function"
+              />
             </div>
             <div>
-              <label className="label" htmlFor="sample">Sample code</label>
-              <select id="sample" className="input" value="" onChange={(e) => loadSample(e.target.value)}>
+              <label className="label" htmlFor="sample">
+                Sample code
+              </label>
+              <select
+                disabled={loading}
+                id="sample"
+                className="input"
+                value=""
+                onChange={(e) => loadSample(e.target.value)}
+              >
                 <option value="">Load a sample...</option>
-                {samples.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
+                {samples.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.title}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
 
-          <CodeEditor value={code} onChange={setCode} language={language === "cpp" ? "cpp" : language} height="480px" />
+          <CodeEditor
+            value={code}
+            onChange={setCode}
+            language={language}
+            height="clamp(300px, 49vh, 540px)"
+            readOnly={loading}
+          />
 
           <div className="flex items-center justify-between">
             <span className={`text-xs ${code.length > MAX_CODE_LENGTH ? "text-rose-ink" : "text-muted"}`}>
               {code.length.toLocaleString()} / {MAX_CODE_LENGTH.toLocaleString()} characters
             </span>
-            <button className="btn btn-primary" onClick={submit} disabled={loading || code.length > MAX_CODE_LENGTH}>
+            <button
+              className="btn btn-primary"
+              onClick={submit}
+              disabled={loading || code.length > MAX_CODE_LENGTH}
+            >
               <Play size={16} /> {loading ? "Reviewing..." : "Review code"}
             </button>
           </div>
-          {error && <p role="alert" className="rounded-xl bg-rose-soft p-3 text-sm text-rose-ink">{error}</p>}
+          {error && (
+            <p role="alert" className="rounded-xl bg-rose-soft p-3 text-sm text-rose-ink">
+              {error}
+            </p>
+          )}
         </div>
 
         {/* Right: results */}
@@ -108,11 +171,17 @@ export default function Workspace() {
             <ResultsSkeleton />
           ) : review ? (
             <>
-              <Link to={`/reviews/${review._id}`} className="btn btn-ghost w-full"><ExternalLink size={15} /> Open full review page</Link>
-              <ReviewResults review={review} />
+              <Link to={`/reviews/${review._id}`} className="btn btn-ghost w-full">
+                <ExternalLink size={15} /> Open full review page
+              </Link>
+              <ReviewResults key={review._id} review={review} />
             </>
           ) : (
-            <EmptyState icon={FileCode2} title="Your results will appear here" text="Paste your code on the left, choose the language, and press Review code. You can also load a sample with intentional bugs." />
+            <section className="results-placeholder">
+              <ScanLine size={53} />
+              <h2>Ready for review</h2>
+              <p>Run a review to see your quality score, flagged lines and suggested fixes here.</p>
+            </section>
           )}
         </div>
       </div>

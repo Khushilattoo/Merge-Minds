@@ -1,82 +1,143 @@
-import { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
-import { Menu, X, LogOut } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
+import {
+  PanelsTopLeft,
+  SquareCode,
+  History,
+  Github,
+  BookOpen,
+  LogOut,
+  Menu,
+  X,
+  ArrowUpRight,
+  ChevronsUpDown,
+  FlaskConical,
+  ArrowRight,
+} from "lucide-react";
 import Logo from "./Logo.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
-
-const appLinks = [
-  { to: "/dashboard", label: "Dashboard" },
-  { to: "/review", label: "Review" },
-  { to: "/history", label: "History" },
-  { to: "/github", label: "GitHub" },
-  { to: "/learning", label: "Learning" },
+const items = [
+  ["/dashboard", "Dashboard", PanelsTopLeft],
+  ["/review", "Code review", SquareCode],
+  ["/history", "History", History],
+  ["/github", "GitHub", Github],
+  ["/learning", "Learning hub", BookOpen],
+  ["/demo", "Playground", FlaskConical],
 ];
-
-function linkClass({ isActive }) {
-  return `rounded-lg px-3 py-2 text-sm font-medium transition ${
-    isActive ? "bg-soft text-ink" : "text-muted hover:bg-soft hover:text-ink"
-  }`;
-}
-
-export default function Navbar() {
-  const { user, logout } = useAuth();
-  const toast = useToast();
-  const navigate = useNavigate();
+export default function Navbar({ workspace }) {
+  const { user, logout } = useAuth(),
+    toast = useToast(),
+    navigate = useNavigate();
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
-
-  async function handleLogout() {
-    await logout();
-    toast.success("You are logged out");
+  useEffect(() => {
     setOpen(false);
+  }, [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [open]);
+  const home = (
+    <Link to={user ? "/dashboard" : "/"} aria-label="MergeMind home">
+      <Logo />
+    </Link>
+  );
+  if (!workspace)
+    return (
+      <header className="public-nav">
+        <div>
+          {home}
+          <nav>
+            {user ? (
+              <Link to="/dashboard" className="btn btn-primary">
+                Dashboard <ArrowUpRight size={16} />
+              </Link>
+            ) : (
+              <>
+                <Link className="quiet-demo" to="/demo">
+                  Try demo
+                </Link>
+                <Link to="/login">Log in</Link>
+                <Link className="btn btn-primary" to="/register">
+                  Sign up <ArrowRight size={16} />
+                </Link>
+              </>
+            )}
+          </nav>
+        </div>
+      </header>
+    );
+  async function signOut() {
+    await logout();
+    toast.success("Signed out");
     navigate("/");
   }
-
-  const close = () => setOpen(false);
-
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
-        <Link to={user ? "/dashboard" : "/"} aria-label="MergeMind home"><Logo /></Link>
-
-        <nav className="hidden items-center gap-1 md:flex">
-          {user ? (
-            <>
-              {appLinks.map((l) => <NavLink key={l.to} to={l.to} className={linkClass}>{l.label}</NavLink>)}
-              <NavLink to="/profile" className={linkClass}>{user.name.split(" ")[0]}</NavLink>
-              <button onClick={handleLogout} className="btn btn-ghost ml-2"><LogOut size={16} /> Log out</button>
-            </>
-          ) : (
-            <>
-              <NavLink to="/demo" className={linkClass}>Demo</NavLink>
-              <NavLink to="/login" className={linkClass}>Log in</NavLink>
-              <Link to="/register" className="btn btn-primary ml-2">Sign up</Link>
-            </>
-          )}
-        </nav>
-
-        <button className="rounded-lg p-2 text-body md:hidden" onClick={() => setOpen(!open)} aria-label="Open menu" aria-expanded={open}>
+    <>
+      <header className="mobile-nav">
+        {home}
+        <button
+          aria-expanded={open}
+          aria-label={open ? "Close navigation" : "Open navigation"}
+          onClick={() => setOpen(!open)}
+        >
           {open ? <X /> : <Menu />}
         </button>
-      </div>
-
-      {open && (
-        <nav className="flex flex-col gap-1 border-t border-line px-4 py-3 md:hidden">
-          {user ? (
-            <>
-              {appLinks.map((l) => <NavLink key={l.to} to={l.to} className={linkClass} onClick={close}>{l.label}</NavLink>)}
-              <NavLink to="/profile" className={linkClass} onClick={close}>Profile</NavLink>
-              <button onClick={handleLogout} className="btn btn-ghost mt-2"><LogOut size={16} /> Log out</button>
-            </>
-          ) : (
-            <>
-              <NavLink to="/demo" className={linkClass} onClick={close}>Demo</NavLink>
-              <NavLink to="/login" className={linkClass} onClick={close}>Log in</NavLink>
-              <Link to="/register" className="btn btn-primary mt-2" onClick={close}>Sign up</Link>
-            </>
-          )}
+      </header>
+      {open && <button className="shade" aria-label="Dismiss menu" onClick={() => setOpen(false)} />}
+      <aside className={"rail" + (open ? " expanded" : "")}>
+        {home}
+        <nav aria-label="Workspace">
+          {items.map(([path, name, Icon], i) => (
+            <div key={path}>
+              {i === 0 && <p>Workspace</p>}
+              {i === 4 && <p>Resources</p>}
+              <NavLink
+                to={path}
+                onClick={() => setOpen(false)}
+                className={({ isActive }) =>
+                  isActive || (path === "/history" && pathname.startsWith("/reviews/")) ? "selected" : ""
+                }
+              >
+                <Icon size={18} />
+                {name}
+              </NavLink>
+            </div>
+          ))}
         </nav>
-      )}
-    </header>
+        <div className="bottom-rail">
+          <button onClick={signOut}>
+            <LogOut size={17} />
+            Log out
+          </button>
+          <Link
+            to="/profile"
+            className="profile-link"
+            aria-label="Profile and settings"
+            onClick={() => setOpen(false)}
+          >
+            <b>
+              {user.name
+                .trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((n) => n[0])
+                .join("")
+                .toUpperCase()}
+            </b>
+            <span>
+              <strong>{user.name}</strong>
+              <small>Personal workspace</small>
+            </span>
+            <ChevronsUpDown size={15} />
+          </Link>
+        </div>
+      </aside>
+    </>
   );
 }

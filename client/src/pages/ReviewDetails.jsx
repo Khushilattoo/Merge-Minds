@@ -18,7 +18,10 @@ export default function ReviewDetails() {
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   useEffect(() => {
-    api.get(`/reviews/${id}`).then((res) => setReview(res.data.review)).catch((err) => setError(errorMessage(err)));
+    api
+      .get(`/reviews/${id}`)
+      .then((res) => setReview(res.data.review))
+      .catch((err) => setError(errorMessage(err)));
   }, [id]);
 
   async function remove() {
@@ -35,8 +38,12 @@ export default function ReviewDetails() {
   if (error) {
     return (
       <div className="space-y-3">
-        <p role="alert" className="rounded-xl bg-rose-soft p-3 text-sm text-rose-ink">{error}</p>
-        <Link to="/history" className="btn btn-ghost"><ArrowLeft size={16} /> Back to history</Link>
+        <p role="alert" className="rounded-xl bg-rose-soft p-3 text-sm text-rose-ink">
+          {error}
+        </p>
+        <Link to="/history" className="btn btn-ghost">
+          <ArrowLeft size={16} /> Back to history
+        </Link>
       </div>
     );
   }
@@ -44,28 +51,47 @@ export default function ReviewDetails() {
 
   return (
     <div className="space-y-5">
-      <Link to="/history" className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink"><ArrowLeft size={15} /> History</Link>
+      <Link to="/history" className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
+        <ArrowLeft size={15} /> History
+      </Link>
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-ink">{review.title}</h1>
           <p className="mt-1 text-sm text-muted">
-            {languageLabel(review.language)} · {formatDate(review.createdAt)} · {review.sourceType === "github" ? "GitHub file" : "Pasted code"}
-            {review.provider?.demo ? " · Demo mode" : review.provider?.model ? ` · ${review.provider.model}` : ""}
+            {languageLabel(review.language)} · {formatDate(review.createdAt)} ·{" "}
+            {review.sourceType === "github" ? "GitHub file" : "Pasted code"}
+            {review.provider?.demo
+              ? " · Demo mode"
+              : review.provider?.model
+                ? ` · ${review.provider.model}`
+                : ""}
           </p>
           {review.source?.url && (
-            <a href={review.source.url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-sm text-link hover:underline">
+            <a
+              href={review.source.url}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-1 inline-flex items-center gap-1 text-sm text-link hover:underline"
+            >
               {review.source.repo}/{review.source.path} <ExternalLink size={13} />
             </a>
           )}
         </div>
-        <button className="btn btn-danger" onClick={() => setConfirmOpen(true)}><Trash2 size={15} /> Delete review</button>
+        <button className="btn btn-danger" onClick={() => setConfirmOpen(true)}>
+          <Trash2 size={15} /> Delete review
+        </button>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="work-grid">
         <div>
           <h2 className="mb-2 font-semibold text-ink">Submitted code</h2>
-          <CodeEditor value={review.code} language={review.language === "cpp" ? "cpp" : review.language} readOnly height="560px" />
+          <CodeEditor
+            value={review.code}
+            language={review.language === "cpp" ? "cpp" : review.language}
+            readOnly
+            height="560px"
+          />
         </div>
         <ReviewResults review={review} />
       </div>

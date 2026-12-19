@@ -74,16 +74,48 @@ export default function History() {
       <h1 className="text-2xl font-bold text-ink">Review history</h1>
 
       <form onSubmit={search} className="grid gap-3 sm:grid-cols-[1fr_auto_auto_auto]">
-        <input className="input" placeholder="Search by title" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search by title" />
-        <select className="input" value={language} onChange={(e) => { setPage(1); setLanguage(e.target.value); }} aria-label="Filter by language">
+        <input
+          className="input"
+          placeholder="Search by title"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          aria-label="Search by title"
+        />
+        <select
+          className="input"
+          value={language}
+          onChange={(e) => {
+            setPage(1);
+            setLanguage(e.target.value);
+          }}
+          aria-label="Filter by language"
+        >
           <option value="">All languages</option>
-          {LANGUAGES.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+          {LANGUAGES.map((l) => (
+            <option key={l.value} value={l.value}>
+              {l.label}
+            </option>
+          ))}
         </select>
-        <select className="input capitalize" value={severity} onChange={(e) => { setPage(1); setSeverity(e.target.value); }} aria-label="Filter by severity">
+        <select
+          className="input capitalize"
+          value={severity}
+          onChange={(e) => {
+            setPage(1);
+            setSeverity(e.target.value);
+          }}
+          aria-label="Filter by severity"
+        >
           <option value="">Any severity</option>
-          {SEVERITIES.map((s) => <option key={s} value={s}>{s}</option>)}
+          {SEVERITIES.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
         </select>
-        <button className="btn btn-ghost"><Search size={16} /> Search</button>
+        <button className="btn btn-ghost">
+          <Search size={16} /> Search
+        </button>
       </form>
 
       {selected.length === 2 && (
@@ -100,7 +132,8 @@ export default function History() {
             <div className="rounded-xl bg-sky-soft p-3">
               <p className="text-sm text-body">Change (second minus first)</p>
               <p className="text-2xl font-bold text-ink">
-                {selected[1].score - selected[0].score > 0 ? "+" : ""}{selected[1].score - selected[0].score}
+                {selected[1].score - selected[0].score > 0 ? "+" : ""}
+                {selected[1].score - selected[0].score}
               </p>
             </div>
           </div>
@@ -108,21 +141,35 @@ export default function History() {
       )}
 
       {loading ? (
-        <div className="space-y-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-20" />)}</div>
+        <div className="space-y-3">
+          {[1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-20" />
+          ))}
+        </div>
       ) : reviews.length === 0 ? (
         <EmptyState
           icon={HistoryIcon}
           title={hasFilters ? "No reviews match your search" : "No reviews yet"}
-          text={hasFilters ? "Try a different word or clear the filters." : "Your saved reviews will show up here."}
+          text={
+            hasFilters
+              ? "Try a different word or clear the filters."
+              : "Your saved reviews will show up here."
+          }
         >
-          {!hasFilters && <Link to="/review" className="btn btn-primary">Review your first code</Link>}
+          {!hasFilters && (
+            <Link to="/review" className="btn btn-primary">
+              Review your first code
+            </Link>
+          )}
         </EmptyState>
       ) : (
         <>
-          <p className="text-sm text-muted">{total} review{total === 1 ? "" : "s"}. Tick two to compare their scores.</p>
+          <p className="text-sm text-muted">
+            {total} review{total === 1 ? "" : "s"}. Select two reviews to compare scores.
+          </p>
           <ul className="space-y-3">
             {reviews.map((r) => (
-              <li key={r.id} className="card flex flex-wrap items-center gap-3">
+              <li key={r.id} className="card !py-4 flex flex-wrap items-center gap-3">
                 <input
                   type="checkbox"
                   className="h-4 w-4 accent-sky-700"
@@ -133,20 +180,33 @@ export default function History() {
                 <Link to={`/reviews/${r.id}`} className="min-w-0 flex-1">
                   <p className="truncate font-semibold text-ink hover:underline">{r.title}</p>
                   <p className="text-xs text-muted">
-                    {languageLabel(r.language)} · {formatDate(r.createdAt)} · {r.issueCount} issue{r.issueCount === 1 ? "" : "s"}
+                    {languageLabel(r.language)} · {formatDate(r.createdAt)} · {r.issueCount} issue
+                    {r.issueCount === 1 ? "" : "s"}
                     {r.demo ? " · demo" : ""}
                   </p>
                 </Link>
                 <span className="rounded-full bg-soft px-3 py-1 text-sm font-bold text-ink">{r.score}</span>
-                <button className="btn btn-ghost" onClick={() => setToDelete(r)} aria-label={`Delete ${r.title}`}><Trash2 size={15} /></button>
+                <button
+                  className="btn btn-ghost"
+                  onClick={() => setToDelete(r)}
+                  aria-label={`Delete ${r.title}`}
+                >
+                  <Trash2 size={15} />
+                </button>
               </li>
             ))}
           </ul>
 
           <div className="flex items-center justify-center gap-3">
-            <button className="btn btn-ghost" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
-            <span className="text-sm text-muted">Page {page} of {pages}</span>
-            <button className="btn btn-ghost" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button>
+            <button className="btn btn-ghost" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              Previous
+            </button>
+            <span className="text-sm text-muted">
+              Page {page} of {pages}
+            </span>
+            <button className="btn btn-ghost" disabled={page >= pages} onClick={() => setPage(page + 1)}>
+              Next
+            </button>
           </div>
         </>
       )}
