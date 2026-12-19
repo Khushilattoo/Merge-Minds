@@ -36,3 +36,13 @@ It combines automated code analysis with AI-driven insights to make code reviews
 | Database | MongoDB |
 | AI | Groq API for signed-in code reviews |
 | Hosting | Render |
+
+## Reviewing a public GitHub repository
+
+Sign in, open [GitHub repository](https://mergemind-d6l5.onrender.com/github), paste a public repository URL such as `https://github.com/Khushilattoo/Merge-Minds`, and select **Load files**. Loading the list reads repository metadata and file paths. Selecting a file for review sends its contents to the review service.
+
+### Server configuration
+
+MergeMind can read public repositories without a token. For a higher request limit, set `GITHUB_TOKEN` on the **mergemind-api** service in Render and redeploy. Use a fine-grained token with read-only access to public repositories. For local development, set the variable in the ignored `server/.env` file and restart the backend. Keep the token out of Git, browser code, and all `VITE_` variables.
+
+If GitHub limits requests, MergeMind shows how long to wait when GitHub supplies a retry interval or quota reset time. If errors persist, check the token's expiration and the backend deployment. See [GitHub's REST API rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api).

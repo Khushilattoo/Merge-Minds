@@ -1,7 +1,11 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { parseRepoUrl, languageForPath, isSafePath, getFileContent, listRepoFiles } from "../services/githubService.js";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
 
 function fakeFetch(status, body = {}, headers = {}) {
   return vi.fn().mockResolvedValue({
@@ -37,6 +41,25 @@ describe("GitHub URL safety", () => {
 });
 
 describe("GitHub error handling", () => {
+  it("uses the server token for public repository requests", async () => {
+    vi.stubEnv("GITHUB_TOKEN", "mock-token");
+    const request = fakeFetch(200, { tree: [], default_branch: "main" });
+    vi.stubGlobal("fetch", request);
+    await listRepoFiles("a", "b");
+    expect(request).toHaveBeenCalledTimes(2);
+    for (const [, options] of request.mock.calls) {
+      expect(options.headers.Authorization).toBe("Bearer mock-token");
+    }
+  });
+  it("rounds up the remaining quota reset time", async () => {
+    vi.spyOn(Date, "now").mockReturnValue(1000000);
+    vi.stubGlobal("fetch", fakeFetch(403, {}, { "x-ratelimit-remaining": "0", "x-ratelimit-reset": "1061" }));
+    await expect(listRepoFiles("a", "b")).rejects.toThrow("Try again in 2 minutes.");
+  });
+  it("uses Retry-After for secondary limits", async () => {
+    vi.stubGlobal("fetch", fakeFetch(429, {}, { "retry-after": "45" }));
+    await expect(listRepoFiles("a", "b")).rejects.toThrow("Try again in 1 minute.");
+  });
   it("returns 404 for missing repositories", async () => {
     vi.stubGlobal("fetch", fakeFetch(404));
     await expect(listRepoFiles("a", "b")).rejects.toMatchObject({ status: 404 });

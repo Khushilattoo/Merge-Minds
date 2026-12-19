@@ -51,8 +51,16 @@ async function githubFetch(url) {
   if (response.status === 404) {
     throw httpError(404, "Repository or file not found. It may be private or the URL is wrong");
   }
-  if (response.status === 429 || (response.status === 403 && response.headers.get("x-ratelimit-remaining") === "0")) {
-    throw httpError(429, "GitHub rate limit reached. Please try again later");
+  const exhausted = response.headers.get("x-ratelimit-remaining") === "0";
+  const retryAfter = Number(response.headers.get("retry-after"));
+  if (response.status === 429 || (response.status === 403 && (exhausted || retryAfter > 0))) {
+    const reset = Number(response.headers.get("x-ratelimit-reset"));
+    const seconds = retryAfter > 0 ? retryAfter : exhausted ? reset - Date.now() / 1000 : 0;
+    const minutes = Math.ceil(seconds / 60);
+    const retry = Number.isFinite(minutes) && minutes > 0
+      ? `Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`
+      : "Please try again later.";
+    throw httpError(429, `GitHub rate limit reached. ${retry}`);
   }
   if (!response.ok) throw httpError(502, "GitHub returned an error");
   return response.json();
