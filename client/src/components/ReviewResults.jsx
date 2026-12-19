@@ -46,7 +46,7 @@ export default function ReviewResults({ review }) {
             ))}
           </div>
           <p className="text-xs text-muted">
-            Deductions per issue: critical âˆ’20, high âˆ’10, medium âˆ’5, low âˆ’2.
+            Deductions per issue: critical −20, high −10, medium −5, low −2.
           </p>
         </div>
       </div>

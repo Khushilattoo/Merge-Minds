@@ -137,7 +137,7 @@ export default function GitHubPage() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm text-ink">{f.path}</p>
                       <p className="text-xs text-muted">
-                        {languageLabel(f.language)} Â· {(f.size / 1024).toFixed(1)} KB
+                        {languageLabel(f.language)} · {(f.size / 1024).toFixed(1)} KB
                       </p>
                     </div>
                     <button

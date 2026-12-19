@@ -90,7 +90,7 @@ export default function Landing() {
         ))}
       </section>
       <footer className="site-footer">
-        <span>MergeMind Â· AI code review</span>
+        <span>MergeMind · AI code review</span>
         <Link to="/demo">
           Open playground <ArrowUpRight size={15} />
         </Link>
