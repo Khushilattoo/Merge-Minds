@@ -51,6 +51,23 @@ it("recovers from provider JSON rejection with one plain retry",async()=>{
   expect(result.provider.name).toBe("openai-compatible");
   expect(JSON.parse(f.mock.calls[1][1].body).response_format).toBeUndefined();
 });
+it("requests a strict review schema for Groq GPT-OSS", async () => {
+  vi.stubEnv("AI_API_KEY", "mock");
+  vi.stubEnv("AI_BASE_URL", "https://api.groq.com/openai/v1/");
+  vi.stubEnv("AI_MODEL", "openai/gpt-oss-20b");
+  const request = vi.fn().mockResolvedValue(completion([]));
+  vi.stubGlobal("fetch", request);
+  const result = await analyzeCode({code:"body { color: navy; }",language:"css"});
+  const body = JSON.parse(request.mock.calls[0][1].body);
+  expect(body.response_format.type).toBe("json_schema");
+  const {strict, schema} = body.response_format.json_schema;
+  expect(strict).toBe(true);
+  for (const obj of [schema, schema.properties.issues.items, schema.properties.complexity]) {
+    expect(obj.additionalProperties).toBe(false);
+    expect(obj.required).toEqual(Object.keys(obj.properties));
+  }
+  expect(result.provider.name).toBe("openai-compatible");
+});
 it("clearly distinguishes rules after two invalid answers",async()=>{
   vi.stubEnv("AI_API_KEY","mock");
   const f=vi.fn(async()=>ok({choices:[{message:{content:"invalid"}}]}));

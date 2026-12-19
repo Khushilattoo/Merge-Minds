@@ -129,9 +129,43 @@ Rules:
 - If the code has no problems, return an empty issues array.`;
 
 
-async function callLLM(messages, { plain = false, timeout = 90000 } = {}) {
+// Groq's GPT-OSS models can constrain generation to the review contract.
+const stringField = { type: "string" };
+function record(properties) {
+  return { type: "object", properties, required: Object.keys(properties), additionalProperties: false };
+}
+const reviewFormat = {
+  type: "json_schema",
+  json_schema: {
+    name: "code_review",
+    strict: true,
+    schema: record({
+      summary: stringField,
+      issues: {
+        type: "array",
+        items: record({
+          title: stringField,
+          severity: { type: "string", enum: SEVERITIES },
+          category: { type: "string", enum: CATEGORIES },
+          line: { type: ["integer", "null"] },
+          snippet: stringField,
+          explanation: stringField,
+          suggestion: stringField,
+          fixedCode: stringField,
+          confidenceNote: stringField,
+        }),
+      },
+      complexity: record({ time: stringField, space: stringField, explanation: stringField }),
+      recommendations: { type: "array", items: stringField },
+    }),
+  },
+};
+
+async function callLLM(messages, { plain = false, review = false, timeout = 90000 } = {}) {
   const base = (process.env.AI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
   const model = process.env.AI_MODEL || "gpt-4o-mini";
+  const strict = review && !plain && ["openai/gpt-oss-20b", "openai/gpt-oss-120b"].includes(model)
+    && new URL(base).hostname === "api.groq.com";
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeout);
 
@@ -146,7 +180,8 @@ async function callLLM(messages, { plain = false, timeout = 90000 } = {}) {
         model,
         messages,
         temperature: plain ? 0 : 0.2,
-        ...(!plain && { response_format: { type: "json_object" } }),
+        ...(!plain && { response_format: strict ? reviewFormat : { type: "json_object" } }),
+        ...(strict && { reasoning_effort: "low" }),
       }),
       signal: controller.signal,
     });
@@ -157,6 +192,7 @@ async function callLLM(messages, { plain = false, timeout = 90000 } = {}) {
       const invalid = failure?.error?.code === "json_validate_failed";
       console.error("AI request status", response.status, invalid ? "invalid JSON" : "provider error");
       if (invalid) throw httpError(502, "The AI returned invalid JSON");
+      if (strict && response.status === 400) throw httpError(502, "The AI rejected the JSON schema");
 
       if (response.status === 429) {
         throw httpError(503, "The AI service is busy or over its limit. Try again soon");
@@ -222,7 +258,7 @@ export async function analyzeCode({ code, language }) {
         const timeout = deadline - Date.now();
         if (timeout <= 0) throw httpError(504, "Review timed out");
         try {
-          const content = await callLLM(messages, { plain, timeout });
+          const content = await callLLM(messages, { review: true, plain, timeout });
           const result = validateAiResponse(extractJson(content));
           result.issues = checkLineNumbers(part.source, result.issues).map(issue => ({
             ...issue, line: issue.line ? part.offset + issue.line : null,
@@ -237,6 +273,7 @@ export async function analyzeCode({ code, language }) {
     }
   } catch (error) {
     if (![502, 503, 504].includes(error.status)) throw error;
+    console.warn("Review fallback", error.status, error.message, "sections completed", results.length, "of", parts.length);
     const analysis = analyzeWithRules(code, language);
     analysis.summary = `Built-in checks found ${analysis.issues.length} possible issue(s). AI analysis was unavailable. Manual review is still recommended.`;
     return { analysis, provider: {name:"fallback-rules", model:"Built-in checks", demo:false} };
