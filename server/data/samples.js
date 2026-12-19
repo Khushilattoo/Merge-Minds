@@ -10,6 +10,7 @@ const files = [
   { id: "javascript", title: "JavaScript: server.js", language: "javascript", file: "server.js" },
   { id: "python", title: "Python: users.py", language: "python", file: "users.py" },
   { id: "cpp", title: "C++: buffer.cpp", language: "cpp", file: "buffer.cpp" },
+  { id: "html", title: "HTML: gallery.html", language: "html", file: "gallery.html" },
 ];
 
 export const samples = files.map((f) => ({

@@ -1,6 +1,8 @@
 // DEMO MODE: finds common problems with simple pattern rules. No AI is used.
 // It is deterministic: the same code always gives the same answer.
 
+import { includeAccessibility } from "./htmlAccessibility.js";
+
 const LOOP = /^\s*(for|while)\b/;
 const indentOf = (line) => line.match(/^\s*/)[0].length;
 const ORDER = { critical: 0, high: 1, medium: 2, low: 3 };
@@ -26,13 +28,6 @@ const CATCH_EXAMPLE = {
 };
 
 const rules = [
-  {
-    id: "image-alt", langs: ["html"],
-    test: (l) => /<img\b(?![^>]*\salt\s*=)[^>]*>/i.test(l),
-    title: "Image without alternative text", severity: "medium", category: "best-practice",
-    explanation: "Screen readers need a text alternative for informative images.",
-    suggestion: "Add descriptive alt text or an empty alt attribute for decorative images.",
-  },
   {
     id: "css-important", langs: ["css"],
     test: (l) => /!\s*important\b/i.test(l),
@@ -268,7 +263,7 @@ export function analyzeWithRules(code, language) {
   const recommendations = categories.map((c) => RECOMMENDATIONS[c]);
   recommendations.push("Ask a teammate to review the code as well. Tools can miss things.");
 
-  return {
+  const analysis = {
     summary: finalIssues.length
       ? `Demo mode: ${finalIssues.length} possible issue(s) found using simple pattern rules. No AI was used.`
       : "Demo mode: nothing matched the simple pattern rules. This does not mean the code is bug-free.",
@@ -276,4 +271,5 @@ export function analyzeWithRules(code, language) {
     complexity,
     recommendations,
   };
+  return language === "html" ? includeAccessibility(code, analysis) : analysis;
 }

@@ -1,5 +1,6 @@
 import { httpError } from "../utils/httpError.js";
 import { analyzeWithRules } from "./demoEngine.js";
+import { includeAccessibility } from "./htmlAccessibility.js";
 
 export const SEVERITIES = ["critical", "high", "medium", "low"];
 export const CATEGORIES = ["bug", "security", "performance", "readability", "best-practice"];
@@ -287,7 +288,7 @@ export async function analyzeCode({ code, language }) {
     complexity: { time:"Unknown", space:"Unknown", explanation:"Independent sections cannot establish whole-file complexity." },
   };
   return {
-    analysis,
+    analysis: language === "html" ? includeAccessibility(code, analysis) : analysis,
     provider: { name: "openai-compatible", model: process.env.AI_MODEL || "gpt-4o-mini", demo: false },
   };
 }
