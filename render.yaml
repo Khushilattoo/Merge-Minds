@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: mergemind-api
+    runtime: node
+    plan: free
+    branch: main
+    rootDir: server
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        fromService:
+          name: mergemind
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+
+  - type: web
+    name: mergemind
+    runtime: static
+    branch: main
+    rootDir: client
+    buildCommand: npm ci --include=dev && VITE_API_URL="$BACKEND_URL/api" npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: BACKEND_URL
+        fromService:
+          name: mergemind-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
