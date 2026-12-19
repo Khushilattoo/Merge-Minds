@@ -27,6 +27,27 @@ const CATCH_EXAMPLE = {
 
 const rules = [
   {
+    id: "image-alt", langs: ["html"],
+    test: (l) => /<img\b(?![^>]*\salt\s*=)[^>]*>/i.test(l),
+    title: "Image without alternative text", severity: "medium", category: "best-practice",
+    explanation: "Screen readers need a text alternative for informative images.",
+    suggestion: "Add descriptive alt text or an empty alt attribute for decorative images.",
+  },
+  {
+    id: "css-important", langs: ["css"],
+    test: (l) => /!\s*important\b/i.test(l),
+    title: "Check whether !important is necessary", severity: "low", category: "readability",
+    explanation: "Important declarations can make later styles difficult to override.",
+    suggestion: "Prefer cascade layers or adjust the selector when possible.",
+  },
+  {
+    id: "explicit-any", langs: ["typescript"],
+    test: (l) => /:\s*any\b/.test(l),
+    title: "Explicit any disables type checking", severity: "medium", category: "best-practice",
+    explanation: "TypeScript cannot verify how this value is used.",
+    suggestion: "Use a specific type or narrow an unknown value before using it.",
+  },
+  {
     id: "eval",
     langs: ["javascript", "python"],
     test: (l) => /\beval\s*\(/.test(l),
@@ -211,12 +232,13 @@ export function analyzeWithRules(code, language) {
 
   lines.forEach((line, index) => {
     for (const rule of rules) {
-      if (rule.langs && !rule.langs.includes(language)) continue;
+      if (rule.langs && !rule.langs.includes(language) &&
+          !(language === "typescript" && rule.langs.includes("javascript"))) continue;
       if ((perRule[rule.id] || 0) >= 3) continue; // at most 3 findings per rule
       if (!rule.test(line, index, lines)) continue;
 
       perRule[rule.id] = (perRule[rule.id] || 0) + 1;
-      const snippet = line.trim();
+      const snippet = line.trim().slice(0, 1000);
       issues.push({
         title: rule.title,
         severity: rule.severity,
@@ -225,7 +247,7 @@ export function analyzeWithRules(code, language) {
         snippet,
         explanation: rule.explanation,
         suggestion: rule.suggestion,
-        fixedCode: rule.fix ? rule.fix(snippet, language) || "" : "",
+        fixedCode: rule.fix ? (rule.fix(snippet, language === "typescript" ? "javascript" : language) || "").slice(0, 2000) : "",
         confidenceNote: "Found by a simple pattern rule (not AI). Please verify it manually.",
       });
     }

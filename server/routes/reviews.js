@@ -2,7 +2,7 @@ import { Router } from "express";
 import Review from "../models/Review.js";
 import { requireAuth } from "../middleware/auth.js";
 import { aiLimiter } from "../middleware/rateLimit.js";
-import { validateCodeInput } from "../utils/validate.js";
+import { LANGUAGES, validateCodeInput } from "../utils/validate.js";
 import { httpError } from "../utils/httpError.js";
 import { createReview } from "../services/reviewService.js";
 import { countSeverities } from "../services/dashboardService.js";
@@ -35,7 +35,7 @@ router.get("/", async (req, res) => {
     const safe = req.query.q.trim().slice(0, 50).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     filter.title = { $regex: safe, $options: "i" };
   }
-  if (["javascript", "java", "python", "cpp"].includes(req.query.language)) filter.language = req.query.language;
+  if (LANGUAGES.includes(req.query.language)) filter.language = req.query.language;
   if (["critical", "high", "medium", "low"].includes(req.query.severity)) filter["issues.severity"] = req.query.severity;
 
   const [total, rows] = await Promise.all([

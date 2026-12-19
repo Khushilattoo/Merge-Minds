@@ -22,6 +22,7 @@ export default function GitHubPage() {
   async function loadFiles(e) {
     e.preventDefault();
     setError("");
+    setFilter("");
     setData(null);
     setReview(null);
     setLoading(true);
@@ -60,7 +61,7 @@ export default function GitHubPage() {
       <div>
         <h1 className="text-2xl font-bold text-ink">GitHub repository</h1>
         <p className="mt-1 text-sm text-muted">
-          Choose a file from a public repository. No token or GitHub connection required.
+          Choose a public file up to 100 KB. Large files are reviewed in sections.
         </p>
       </div>
 
@@ -88,7 +89,7 @@ export default function GitHubPage() {
         <EmptyState
           icon={Github}
           title="No repository loaded"
-          text="Enter a public repository link above. Supported files: JavaScript, Java, Python, and C++ (up to 30 KB each)."
+          text="Enter a public repository link above. Supported files: HTML, CSS, JavaScript (JSX), TypeScript (TSX), Java, Python and C++."
         />
       )}
 
@@ -117,25 +118,26 @@ export default function GitHubPage() {
               </p>
             )}
 
+            {files.length > 200 && <p className="text-sm text-muted">Showing 200 of {files.length} matches. Filter by path to find more.</p>}
             {files.length === 0 ? (
               <EmptyState
                 icon={FileCode2}
                 title="No supported files"
                 text={
                   data.files.length === 0
-                    ? "This repository has no supported small files."
+                    ? "No matching files up to 100 KB on the default branch. Try HTML, CSS, JS, JSX, TS, TSX, Java, Python or C++."
                     : "No file matches your filter."
                 }
               />
             ) : (
               <ul className="max-h-[560px] space-y-2 overflow-auto pr-1">
-                {files.map((f) => (
+                {files.slice(0, 200).map((f) => (
                   <li key={f.path} className="card flex items-center gap-3 p-3">
                     <FileCode2 size={18} className="shrink-0 text-link" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm text-ink">{f.path}</p>
                       <p className="text-xs text-muted">
-                        {languageLabel(f.language)} · {(f.size / 1024).toFixed(1)} KB
+                        {languageLabel(f.language)} Â· {(f.size / 1024).toFixed(1)} KB
                       </p>
                     </div>
                     <button

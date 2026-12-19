@@ -70,7 +70,7 @@ export default function Workspace() {
     <div className="space-y-5">
       <h1 className="text-2xl font-bold text-ink">Code review</h1>
       <p className="text-sm text-muted -mt-3">
-        Paste code or load a sample. Remove secrets before submitting.
+        Remove secrets before submitting. Large inputs are reviewed in sections.
       </p>
 
       <div className="work-grid">

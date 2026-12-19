@@ -28,7 +28,7 @@ router.post("/review-file", aiLimiter, async (req, res) => {
     sourceType: "github",
     language: file.language,
     code: file.content,
-    title: req.body.path,
+    title: req.body.path.slice(-150),
     source: { repo: `${owner}/${repo}`, path: req.body.path, url: `https://github.com/${owner}/${repo}/blob/HEAD/${req.body.path}` },
   });
   res.status(201).json({ review });

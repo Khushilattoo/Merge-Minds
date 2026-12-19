@@ -1,3 +1,4 @@
+import { LANGUAGES, MAX_CODE_LENGTH } from "../utils/validate.js";
 import mongoose from "mongoose";
 
 const issueSchema = new mongoose.Schema(
@@ -24,9 +25,9 @@ const reviewSchema = new mongoose.Schema(
     userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     sourceType: { type: String, enum: ["pasted", "github"], default: "pasted" },
     title: { type: String, default: "Untitled review", maxlength: 150 },
-    language: { type: String, enum: ["javascript", "java", "python", "cpp"], required: true },
+    language: { type: String, enum: LANGUAGES, required: true },
     source: { repo: String, path: String, url: String },
-    code: { type: String, required: true, maxlength: 20000 },
+    code: { type: String, required: true, maxlength: MAX_CODE_LENGTH },
     issues: [issueSchema],
     score: { type: Number, min: 0, max: 100, required: true },
     categoryScores: {

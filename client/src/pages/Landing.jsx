@@ -17,7 +17,7 @@ const features = [
   [
     Github,
     "Supported languages",
-    "Review JavaScript, Python, Java and C++ from your editor or a public repository.",
+    "Review HTML, CSS, JavaScript, TypeScript, Python, Java and C++ from your editor or a public repository.",
   ],
   [
     GitCompare,
@@ -90,7 +90,7 @@ export default function Landing() {
         ))}
       </section>
       <footer className="site-footer">
-        <span>MergeMind · AI code review</span>
+        <span>MergeMind Â· AI code review</span>
         <Link to="/demo">
           Open playground <ArrowUpRight size={15} />
         </Link>

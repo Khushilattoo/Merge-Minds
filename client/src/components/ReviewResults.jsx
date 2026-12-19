@@ -20,6 +20,11 @@ export default function ReviewResults({ review }) {
 
   return (
     <div className="space-y-4">
+      {review.provider?.name === "fallback-rules" && (
+        <div role="status" className="rounded-xl border border-sky-edge bg-sky-soft p-3 text-sm text-sky-ink">
+          AI review could not finish. These results use built-in checks only.
+        </div>
+      )}
       {review.provider?.demo && (
         <div className="flex items-start gap-2 rounded-xl border border-sky-edge bg-sky-soft p-3 text-sm text-sky-ink">
           <FlaskConical size={18} className="mt-0.5 shrink-0" />
@@ -41,7 +46,7 @@ export default function ReviewResults({ review }) {
             ))}
           </div>
           <p className="text-xs text-muted">
-            Deductions per issue: critical −20, high −10, medium −5, low −2.
+            Deductions per issue: critical âˆ’20, high âˆ’10, medium âˆ’5, low âˆ’2.
           </p>
         </div>
       </div>

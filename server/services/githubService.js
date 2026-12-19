@@ -4,8 +4,11 @@ import { httpError } from "../utils/httpError.js";
 // Safety: we NEVER fetch the URL the user typed. We only read "owner" and "repo" from it,
 // check them with strict patterns, and call api.github.com ourselves (prevents SSRF).
 
-const SUPPORTED = { ".js": "javascript", ".jsx": "javascript", ".java": "java", ".py": "python", ".cpp": "cpp", ".cc": "cpp" };
-export const MAX_FILE_BYTES = 30000;
+const SUPPORTED = {
+  ".html": "html", ".htm": "html", ".css": "css",
+  ".ts": "typescript", ".tsx": "typescript", ".mts": "typescript", ".cts": "typescript",
+  ".js": "javascript", ".jsx": "javascript", ".java": "java", ".py": "python", ".cpp": "cpp", ".cc": "cpp" };
+export const MAX_FILE_BYTES = 100000;
 
 export function parseRepoUrl(url) {
   if (typeof url !== "string") throw httpError(400, "Please enter a GitHub repository URL");
@@ -73,7 +76,7 @@ export async function listRepoFiles(owner, repo) {
 
   const files = (tree.tree || [])
     .filter((item) => item.type === "blob" && languageForPath(item.path) && item.size <= MAX_FILE_BYTES)
-    .slice(0, 200)
+    .filter((item) => isSafePath(item.path))
     .map((item) => ({ path: item.path, size: item.size, language: languageForPath(item.path) }));
 
   return {
@@ -99,6 +102,8 @@ export async function getFileContent(owner, repo, path) {
   if (Array.isArray(data) || data.type !== "file") throw httpError(400, "That path is not a file");
   if (data.size > MAX_FILE_BYTES) throw httpError(413, `File is too large (maximum ${MAX_FILE_BYTES} bytes)`);
 
-  const content = Buffer.from(data.content || "", "base64").toString("utf8");
+  const bytes = Buffer.from(data.content || "", "base64");
+  if (bytes.length > MAX_FILE_BYTES) throw httpError(413, "File exceeds 100 KB");
+  const content = bytes.toString("utf8");
   return { content, language, size: data.size };
 }

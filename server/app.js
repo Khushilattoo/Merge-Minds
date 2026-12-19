@@ -18,7 +18,7 @@ if (process.env.NODE_ENV === "production") app.set("trust proxy", 1);
 
 app.use(helmet());
 app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
-app.use(express.json({ limit: "100kb" })); // request-size limit
+app.use(express.json({ limit: "650kb" })); // request-size limit
 
 app.get("/api/health", (req, res) => {
   res.json({ message: "MergeMind server is running" });

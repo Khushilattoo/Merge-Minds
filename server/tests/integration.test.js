@@ -116,3 +116,13 @@ describe("deleting reviews", () => {
     expect(after.status).toBe(404);
   });
 });
+
+it("saves large TypeScript and filters it in history", async () => {
+  const code = "const answer: number = 42;\n" + "// sample\n".repeat(8000);
+  const auth = "Bearer " + tokenA;
+  const saved = await request(app).post("/api/reviews").set("Authorization",auth).send({code,language:"typescript"});
+  expect(saved.status).toBe(201);
+  expect(saved.body.review.code).toBe(code);
+  const history = await request(app).get("/api/reviews?language=typescript").set("Authorization",auth);
+  expect(history.body.reviews[0].language).toBe("typescript");
+});

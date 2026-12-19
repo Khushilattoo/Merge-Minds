@@ -1,5 +1,8 @@
 export const LANGUAGES = [
   { value: "javascript", label: "JavaScript" },
+  { value: "typescript", label: "TypeScript" },
+  { value: "html", label: "HTML" },
+  { value: "css", label: "CSS" },
   { value: "java", label: "Java" },
   { value: "python", label: "Python" },
   { value: "cpp", label: "C++" },
@@ -16,7 +19,7 @@ export const CATEGORY_LABELS = {
   bestPractice: "Best practice",
 };
 
-export const MAX_CODE_LENGTH = 20000;
+export const MAX_CODE_LENGTH = 100000;
 
 export function languageLabel(value) {
   return LANGUAGES.find((l) => l.value === value)?.label || value;

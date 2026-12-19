@@ -1,7 +1,7 @@
 // Simple input checks. Each function returns { error } or { value }.
 
-export const LANGUAGES = ["javascript", "java", "python", "cpp"];
-export const MAX_CODE_LENGTH = 20000;
+export const LANGUAGES = ["javascript", "typescript", "html", "css", "java", "python", "cpp"];
+export const MAX_CODE_LENGTH = 100000;
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
